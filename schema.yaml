@@ -1,0 +1,821 @@
+openapi: 3.0.3
+info:
+  title: DnD API
+  version: 1.0.0
+  description: Документация API для проекта DnD
+paths:
+  /api/login/:
+    post:
+      operationId: login_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /api/schema/:
+    get:
+      operationId: schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - af
+          - ar
+          - ar-dz
+          - ast
+          - az
+          - be
+          - bg
+          - bn
+          - br
+          - bs
+          - ca
+          - ckb
+          - cs
+          - cy
+          - da
+          - de
+          - dsb
+          - el
+          - en
+          - en-au
+          - en-gb
+          - eo
+          - es
+          - es-ar
+          - es-co
+          - es-mx
+          - es-ni
+          - es-ve
+          - et
+          - eu
+          - fa
+          - fi
+          - fr
+          - fy
+          - ga
+          - gd
+          - gl
+          - he
+          - hi
+          - hr
+          - hsb
+          - hu
+          - hy
+          - ia
+          - id
+          - ig
+          - io
+          - is
+          - it
+          - ja
+          - ka
+          - kab
+          - kk
+          - km
+          - kn
+          - ko
+          - ky
+          - lb
+          - lt
+          - lv
+          - mk
+          - ml
+          - mn
+          - mr
+          - ms
+          - my
+          - nb
+          - ne
+          - nl
+          - nn
+          - os
+          - pa
+          - pl
+          - pt
+          - pt-br
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sr
+          - sr-latn
+          - sv
+          - sw
+          - ta
+          - te
+          - tg
+          - th
+          - tk
+          - tr
+          - tt
+          - udm
+          - ug
+          - uk
+          - ur
+          - uz
+          - vi
+          - zh-hans
+          - zh-hant
+      tags:
+      - schema
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/token/refresh/:
+    post:
+      operationId: token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/users/auth/password_reset/:
+    post:
+      operationId: users_auth_password_reset_create
+      description: |-
+        Эндпоинт для отправки ссылки на почту для сброса пароля.
+
+        В теле указывается только `email`.
+
+        Возвращает 204 код при успешном обращении
+
+        к данному эндпоинту.
+      summary: Отправка ссылки для сброса пароля на почту
+      tags:
+      - Сброс пароля
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/users/auth/password_reset_confirm/:
+    post:
+      operationId: users_auth_password_reset_confirm_create
+      description: |-
+        Эндпоинт для ввода нового пароля.
+
+        Фронтенд должен возвращать на бэк `uid` и `token`
+
+         из ссылки. В поле `uid` передается id пользователя
+
+        в закодированном виде(в ссылке uid как раз закодирован).
+
+        Поля `new_password` и `new_password2` заполняются
+
+        пользователем.
+      summary: Ввод нового пароля
+      tags:
+      - Сброс пароля
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+              examples:
+                SuccessExample:
+                  value:
+                    detail: Password has been reset successfully.
+                  summary: Success Example
+          description: Пароль успешно сброшен.
+        '400':
+          description: |-
+            Невалидный токен/uid или введенные пароли
+
+            не совпадают.
+  /api/users/feedback/:
+    post:
+      operationId: users_feedback_create
+      description: |-
+        Эндпоинт для отправки обратной связи пользователями.
+
+        Требуется лишь `message`.
+      summary: Отправка сообщения по улучшению сайта
+      tags:
+      - Обратная связь
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FeedbackRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FeedbackRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feedback'
+          description: ''
+        '401':
+          description: Учетные данные не были предоставлены
+  /api/users/profile/{id}/:
+    get:
+      operationId: users_profile_retrieve
+      description: |+
+        Эндпоинт 'профиль пользователя'.
+
+      summary: Детали профиля пользователя
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - User CRUD
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+        '401':
+          description: Учетные данные не были предоставлены
+        '403':
+          description: Недостаточно прав
+  /api/users/registration/:
+    post:
+      operationId: users_registration_create
+      description: "Эндпоинт для создания пользователя\n\nв БД(регистрация пользователя).\n\
+        \nПри успешном обращении к данному эндпоинту пользователь\n\nеще неактивен.\
+        \ Для того, чтобы аккаунт стал активным - \n\nобратитесь к verify_email эндпоинту.\n\
+        \n"
+      summary: Регистрация пользователя
+      tags:
+      - User CRUD
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserCreate'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserCreate'
+              examples:
+                НекорректныйАватар:
+                  value:
+                    avatar:
+                    - Загруженный файл не является корректным файлом.
+                  summary: Некорректный аватар
+                ПаролиНеСовпадают:
+                  value:
+                    non_field_errors:
+                    - passwords do not match
+                  summary: Пароли не совпадают
+                НеправильныйАдресПочты:
+                  value:
+                    email:
+                    - Введите правильный адрес электронной почты.
+                  summary: Неправильный адрес почты
+          description: ''
+  /api/users/subscribe/:
+    post:
+      operationId: users_subscribe_create
+      description: |-
+        Кнопка для смены флага is_subscribed у пользователя.
+
+        Если is_subscribed=True - пользователь подписан на рассылку.
+
+        Подписку может оформить пользователь только сам себе.
+      summary: Подписка на новости
+      tags:
+      - Подписка на новости
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+              examples:
+                ОтпискаОтНовостей:
+                  value:
+                    message: Теперь вы отписаны от новостей
+                  summary: Отписка от новостей
+                ПодпискаНаНовости:
+                  value:
+                    message: Теперь вы подписаны на новости
+                  summary: Подписка на новости
+          description: Успешная подписка или отписка
+        '401':
+          description: Учетные данные не были предоставлены
+  /api/users/update/{id}/:
+    put:
+      operationId: users_update_update
+      description: |+
+        Эндпоинт для обновления данных профиля пользователя
+
+        `light_theme` и `dark_theme` не могут одновременно
+
+        быть 'true' или одновременно 'false'.
+
+        В поле 'avatar' передается ссылка на изображение
+
+      summary: Обновление профиля пользователя
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - User CRUD
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+        '401':
+          description: Учетные данные не были предоставлены
+        '403':
+          description: Недостаточно прав
+        '404':
+          description: Нет такого пользователя(несуществующий id)
+    patch:
+      operationId: users_update_partial_update
+      description: |+
+        Эндпоинт для обновления данных профиля пользователя
+
+        `light_theme` и `dark_theme` не могут одновременно
+
+        быть 'true' или одновременно 'false'.
+
+        В поле 'avatar' передается ссылка на изображение
+
+      summary: Обновление профиля пользователя
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - User CRUD
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+        '401':
+          description: Учетные данные не были предоставлены
+        '403':
+          description: Недостаточно прав
+        '404':
+          description: Нет такого пользователя(несуществующий id)
+  /api/users/verify_email/:
+    get:
+      operationId: users_verify_email_retrieve
+      description: |-
+        Эндпоинт для верификации почты пока нет ссылки от фронта
+
+        По сути это ссылка, которая приходит на почту
+
+        при регистрации. То есть при обращении к данному эндпоинту
+
+        с правильными uid и token в параметрах пользователь
+
+        становится активным.
+
+        Эта ссылка создается в registration/ эндпоинте.
+      summary: Верификация почты
+      tags:
+      - User CRUD
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+components:
+  schemas:
+    Feedback:
+      type: object
+      properties:
+        message:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - message
+    FeedbackRequest:
+      type: object
+      properties:
+        message:
+          type: string
+          minLength: 1
+      required:
+      - message
+    PasswordResetConfirmRequest:
+      type: object
+      properties:
+        uid:
+          type: string
+          minLength: 1
+        token:
+          type: string
+          minLength: 1
+        new_password:
+          type: string
+          minLength: 1
+        new_password2:
+          type: string
+          minLength: 1
+      required:
+      - new_password
+      - new_password2
+      - token
+      - uid
+    PasswordResetRequestRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
+    PatchedUserRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          title: Почта
+          maxLength: 254
+        nickname:
+          type: string
+          minLength: 1
+          title: Ник
+          maxLength: 20
+        light_theme:
+          type: boolean
+          title: Светлая тема
+        dark_theme:
+          type: boolean
+          title: Темная тема
+        is_subscribed:
+          type: boolean
+          title: Подписка
+        avatar:
+          type: string
+          format: binary
+        password:
+          type: string
+          minLength: 1
+          title: Пароль
+          maxLength: 128
+    TokenObtainPair:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - refresh
+    TokenObtainPairRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - password
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+      required:
+      - access
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - refresh
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          title: Почта
+          maxLength: 254
+        nickname:
+          type: string
+          title: Ник
+          maxLength: 20
+        light_theme:
+          type: boolean
+          title: Светлая тема
+        dark_theme:
+          type: boolean
+          title: Темная тема
+        is_subscribed:
+          type: boolean
+          title: Подписка
+        avatar:
+          type: string
+          format: uri
+        password:
+          type: string
+          title: Пароль
+          maxLength: 128
+      required:
+      - email
+      - id
+      - nickname
+      - password
+    UserCreate:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          title: Почта
+          maxLength: 254
+        nickname:
+          type: string
+          title: Ник
+          maxLength: 20
+        avatar:
+          type: string
+          format: uri
+          nullable: true
+          title: Аватар
+        password:
+          type: string
+          title: Пароль
+          maxLength: 128
+      required:
+      - email
+      - id
+      - nickname
+      - password
+    UserCreateRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          title: Почта
+          maxLength: 254
+        nickname:
+          type: string
+          minLength: 1
+          title: Ник
+          maxLength: 20
+        avatar:
+          type: string
+          format: binary
+          nullable: true
+          title: Аватар
+        password:
+          type: string
+          minLength: 1
+          title: Пароль
+          maxLength: 128
+        password2:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - nickname
+      - password
+      - password2
+    UserRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          title: Почта
+          maxLength: 254
+        nickname:
+          type: string
+          minLength: 1
+          title: Ник
+          maxLength: 20
+        light_theme:
+          type: boolean
+          title: Светлая тема
+        dark_theme:
+          type: boolean
+          title: Темная тема
+        is_subscribed:
+          type: boolean
+          title: Подписка
+        avatar:
+          type: string
+          format: binary
+        password:
+          type: string
+          minLength: 1
+          title: Пароль
+          maxLength: 128
+      required:
+      - email
+      - nickname
+      - password
+  securitySchemes:
+    Bearer:
+      type: apiKey
+      in: header
+      name: Authorization
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

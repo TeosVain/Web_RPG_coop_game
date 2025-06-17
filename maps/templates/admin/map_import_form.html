@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+  <h1>Импорт карты из JSON</h1>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {{ form.as_p }}
+    <input type="submit" value="Импортировать" class="default">
+    <a href="{% url 'admin:maps_map_changelist' %}">Отмена</a>
+  </form>
+{% endblock %}
