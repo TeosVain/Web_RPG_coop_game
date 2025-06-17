@@ -38,7 +38,7 @@ INSTALLED_APPS = [
     "monsters",
     "characters",
     "maps",
-    "game"
+    "game",
 ]
 
 MIDDLEWARE = [
