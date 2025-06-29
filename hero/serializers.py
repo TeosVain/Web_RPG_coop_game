@@ -33,7 +33,4 @@ class HeroSerializer(serializers.ModelSerializer):
         # Создаем героя с использованием полученных данных
         hero = Hero.objects.create(race=race, hero_class=hero_class, **validated_data)
 
-        # Применяем бонусы и рассчитываем hit_points
-        hero.apply_bonuses()
-
         return hero

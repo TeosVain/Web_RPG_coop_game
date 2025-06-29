@@ -93,11 +93,16 @@ class Hero(models.Model):
         self.charisma += self.race.charisma_bonus
         self.speed += self.race.speed_bonus
 
-    # Метод для применения всех бонусов и расчета здоровья
+    # Метод для применения всех бонусов
     def apply_bonuses(self):
         self.apply_race_bonuses()
         self.apply_class_bonuses()
-        self.save()
+
+    # Сохраняем все данные
+    def save(self, *args, **kwargs):
+
+        self.apply_bonuses()
+        super(Hero, self).save(*args, **kwargs)  # Сохраняем объект
 
     class Meta:
         verbose_name = "Герой"
