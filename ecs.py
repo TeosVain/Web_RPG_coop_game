@@ -31,33 +31,40 @@ FONT = pygame.font.SysFont(None, FONT_SIZE)
 class Component:
     pass
 
+
 # Компоненты игрока и монстра
 class HealthComponent(Component):
     def __init__(self, hp):
         self.hp = hp
 
+
 class ArmourComponent(Component):
     def __init__(self, ac):
         self.ac = ac
+
 
 class PositionComponent(Component):
     def __init__(self, x, y):
         self.x = x
         self.y = y
 
+
 class MoveSpeedComponent(Component):
     def __init__(self, speed=5):
         self.speed = speed
         self.remaining = speed
+
 
 class AttackComponent(Component):
     def __init__(self, attack_bonus: int, damage: str):
         self.attack_bonus = attack_bonus
         self.damage = damage
 
+
 class LootComponent(Component):
     def __init__(self, items):
         self.items = items  # Список предметов, выпадающих после смерти
+
 
 # Сущность
 class Entity:
@@ -78,6 +85,7 @@ class Entity:
 
 import pandas as pd
 
+
 class MonsterRepo:
     def __init__(self, csv_path="data/monsters_database.csv"):
         self.df = pd.read_csv(csv_path)
@@ -86,7 +94,9 @@ class MonsterRepo:
         row = self.df[self.df["name"].str.lower() == name.lower()].iloc[0]
         return row.to_dict()
 
-repo = MonsterRepo()   # создаём один экземпляр при импорте
+
+repo = MonsterRepo()  # создаём один экземпляр при импорте
+
 
 # Генератор сущности из шаблона
 def entity_from_template(template: dict, eid: str) -> Entity:
@@ -100,8 +110,9 @@ def entity_from_template(template: dict, eid: str) -> Entity:
         damage=str(template["damage"])
     ))
     return e
-# ───────────────────────────────────────────────────────────────
 
+
+# ───────────────────────────────────────────────────────────────
 
 
 # Карта 25x25
@@ -226,37 +237,36 @@ class Game:
         self.game_log = ["Игра началась!"]
         self.attack_targeting = False
 
-        #подключаем систему управления монстрами
+        # подключаем систему управления монстрами
         self.ai_system = AISystem()
         self.death_system = DeathSystem()
 
-        #игрок
+        # игрок
         self.player = Entity("player", '@')
         self.player.add_component(HealthComponent(100))
         self.player.add_component(ArmourComponent(15))
         self.player.add_component(PositionComponent(12, 12))
         self.player.add_component(MoveSpeedComponent(5))
         self.player.add_component(AttackComponent(
-            attack_bonus=5,      # пример: бонус +5
-            damage="1d8+3"       # пример: длинный меч
-            )
+            attack_bonus=5,  # пример: бонус +5
+            damage="1d8+3"  # пример: длинный меч
+        )
         )
 
-        #карта
+        # карта
         self.game_map = GameMap()
         self.game_map.update_entity_position(self.player, 12, 12)
 
-        #Монстры: метод генерации врагов, из базы данных
+        # Монстры: метод генерации врагов, из базы данных
         self.monsters = []
         self.monster_type = input("Введите тип монстра (goblin, skeleton, dire rat, wolf, cultist): ").strip().lower()
         self.init_combat_entities(self.monster_type, amount=3)
 
-        #остальные системы, подключаем
+        # остальные системы, подключаем
         self.movement_system = MovementSystem()
         self.attack_system = AttackSystem()
 
         self.font = pygame.font.SysFont(None, 24)
-
 
     def init_combat_entities(self, monster_type: str, amount: int):
         """
@@ -395,13 +405,13 @@ class Game:
         ms = self.player.get_component(MoveSpeedComponent)
 
         lines = [
-            f"Ход: {self.turn_number}",
-            f"HP: {hp.hp if hp else 'N/A'}",
-            f"AC: {ac.ac if ac else 'N/A'}",
-            f"Ост. ходов: {ms.remaining if ms else 'N/A'}",
-            "",
-            "=== Журнал событий ===",
-        ] + self.game_log[-15:]
+                    f"Ход: {self.turn_number}",
+                    f"HP: {hp.hp if hp else 'N/A'}",
+                    f"AC: {ac.ac if ac else 'N/A'}",
+                    f"Ост. ходов: {ms.remaining if ms else 'N/A'}",
+                    "",
+                    "=== Журнал событий ===",
+                ] + self.game_log[-15:]
 
         return "\n".join(lines)
 
