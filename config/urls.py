@@ -24,7 +24,6 @@ urlpatterns = [
     path('api/login/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path("api/users/", include("users.urls", namespace="users")),
-    path("api/handbooks/", include("handbooks.urls", namespace="handbooks")),
     path("api/maps/", include("maps.urls", namespace="maps")),
     path('', index),
 ]

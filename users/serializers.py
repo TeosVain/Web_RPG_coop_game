@@ -48,7 +48,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
         token_generator = PasswordResetTokenGenerator()
         token = token_generator.make_token(user)
 
-        confirmation_url = f"http://127.0.0.1:8000/{reverse("users:verify-email")}?uid={user.pk}&token={token}"
+        confirmation_url = f"http://127.0.0.1:8000/{reverse('users:verify-email')}?uid={user.pk}&token={token}"
 
         send_mail(
             subject="Confirm your email",
