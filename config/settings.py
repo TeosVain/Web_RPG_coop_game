@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "characters",
     "maps",
     "game",
+    "hero"
 ]
 
 MIDDLEWARE = [
@@ -156,4 +157,3 @@ CHANNEL_LAYERS = {
         'BACKEND': 'channels.layers.InMemoryChannelLayer'
     },
 }
-

@@ -24,7 +24,7 @@ class World(models.Model):
     maps = models.ForeignKey(
         Map,
         related_name='worlds',
-        on_delete=models.CASCADE
+        on_delete=models.CASCADE, default=1
     )
 
     def __str__(self):
