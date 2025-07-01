@@ -8,7 +8,7 @@ from utils import NULLABLE
 
 class User(AbstractUser):
 
-    username = None
+    username = models.CharField(max_length=150, unique=True, null=True, blank=True)
     email = models.EmailField(verbose_name="почта", unique=True)
     nickname = models.CharField(verbose_name="ник", unique=True, max_length=20)
     light_theme = models.BooleanField(
