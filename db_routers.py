@@ -1,9 +1,8 @@
-
 class MultiDBRouter:
     def db_for_read(self, model, **hints):
         if model._meta.app_label == 'app_users':
             return 'users'  # User DB
-        return 'default'   # Game DB
+        return 'default'  # Game DB
 
     def db_for_write(self, model, **hints):
         if model._meta.app_label == 'app_users':

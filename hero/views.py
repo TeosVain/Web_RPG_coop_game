@@ -1,0 +1,21 @@
+from rest_framework import viewsets
+from .models import Race, Class, Hero
+from .serializers import RaceSerializer, ClassSerializer, HeroSerializer
+
+
+# ViewSet для работы с Race
+class RaceViewSet(viewsets.ModelViewSet):
+    queryset = Race.objects.all()  # Все записи в таблице Race
+    serializer_class = RaceSerializer  # Сериализатор для модели Race
+
+
+# ViewSet для работы с Class
+class ClassViewSet(viewsets.ModelViewSet):
+    queryset = Class.objects.all()  # Все записи в таблице Class
+    serializer_class = ClassSerializer  # Сериализатор для модели Class
+
+
+# ViewSet для работы с Hero
+class HeroViewSet(viewsets.ModelViewSet):
+    queryset = Hero.objects.all()  # Все записи в таблице Hero
+    serializer_class = HeroSerializer  # Сериализатор для модели Hero
