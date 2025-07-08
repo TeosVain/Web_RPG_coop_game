@@ -124,19 +124,3 @@ class Monster(models.Model):
 
     def __str__(self):
         return f"{self.name}"
-
-
-class MonsterPlacement(models.Model):
-    monster = models.ForeignKey(Monster, on_delete=models.CASCADE, related_name='placements')
-    world = models.ForeignKey(World, on_delete=models.CASCADE, related_name='monsters')
-    x = models.PositiveIntegerField()
-    y = models.PositiveIntegerField()
-    current_hp = models.IntegerField(null=True, blank=True)
-    is_alive = models.BooleanField(default=True)
-    spawned_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        unique_together = ('world', 'x', 'y')  # Один монстр на клетку
-
-    def __str__(self):
-        return f"{self.monster.name} in {self.world.name} @ ({self.x}, {self.y})"

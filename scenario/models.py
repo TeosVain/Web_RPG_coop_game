@@ -23,7 +23,6 @@ class Session(models.Model):
     player = models.ForeignKey(User, on_delete=models.CASCADE)
     started_at = models.DateTimeField(auto_now_add=True)
     finished_at = models.DateTimeField(null=True, blank=True)
-    current_turn = models.IntegerField(default=1)
     status = models.CharField(max_length=20, choices=SESSION_STATUSES)
 
 
