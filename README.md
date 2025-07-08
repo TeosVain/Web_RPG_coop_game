@@ -5,7 +5,7 @@
 2. **Так же должен быть установлен docker** Можно использовать desktop приложение.
 3. Из корневой папки проекта (вместе с файлом docker_compose.yml) необходимо выполнить команду:
 ```bash
-docker compose -f docker_compose.yml up
+docker compose -f docker-compose.yml up
 ```
 4. Установить необходимые зависимости:
 ```bash
