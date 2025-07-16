@@ -38,7 +38,8 @@ INSTALLED_APPS = [
     "characters",
     "maps",
     "game",
-    "hero"
+    "hero",
+    'scenario',
 ]
 
 MIDDLEWARE = [

@@ -27,5 +27,6 @@ urlpatterns = [
     path("api/hero/", include("hero.urls", namespace="heroes")),
     path("api/maps/", include("maps.urls", namespace="maps")),
     path('api/monsters/', include("monsters.urls", namespace="monsters")),
+    path('api/scenario/', include("scenario.urls", namespace="scenario")),
     path('', index),
 ]

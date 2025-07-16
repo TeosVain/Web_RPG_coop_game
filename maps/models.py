@@ -13,24 +13,6 @@ class Map(models.Model):
         return self.name
 
 
-class World(models.Model):
-    """Модель для представления мира, содержащего карты.
-    Оставил от предыдущей версии, так как она может быть полезна для расширения функционала.
-    Но пока не используется.
-    """
-    name = models.CharField(max_length=100, unique=True)
-    description = models.TextField(**NULLABLE)
-    created_at = models.DateTimeField(auto_now_add=True)
-    maps = models.ForeignKey(
-        Map,
-        related_name='worlds',
-        on_delete=models.CASCADE, default=1
-    )
-
-    def __str__(self):
-        return self.name
-
-
 class Terrain(models.Model):
     name = models.CharField(max_length=50)
     sprite = models.ImageField(upload_to='terrains/', null=True, blank=True)
@@ -62,3 +44,21 @@ class Tile(models.Model):
 
     class Meta:
         unique_together = ('map', 'x', 'y')
+
+
+class World(models.Model):
+    """Модель для представления мира, содержащего карты.
+    Оставил от предыдущей версии, так как она может быть полезна для расширения функционала.
+    Но пока не используется.
+    """
+    name = models.CharField(max_length=100, unique=True)
+    description = models.TextField(**NULLABLE)
+    created_at = models.DateTimeField(auto_now_add=True)
+    maps = models.ForeignKey(
+        Map,
+        related_name='worlds',
+        on_delete=models.CASCADE, default=1
+    )
+
+    def __str__(self):
+        return self.name
