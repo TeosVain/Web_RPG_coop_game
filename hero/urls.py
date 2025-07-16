@@ -1,8 +1,8 @@
 from rest_framework.routers import DefaultRouter
 from .views import (RaceViewSet, ClassViewSet, HeroViewSet)
-from maps.apps import MapsConfig
+from hero.apps import HeroConfig
 
-app_name = MapsConfig.name
+app_name = HeroConfig.name
 
 router = DefaultRouter()
 router.register(r'race', RaceViewSet)
