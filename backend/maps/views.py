@@ -3,7 +3,7 @@ from rest_framework import viewsets
 from maps.models import World, Map, Terrain, Object
 from maps.serializers import (
     WorldSerializer, MapReadSerializer,
-    MapWriteSerializer, TerrainSerializer, ObjectSerializer
+    MapWriteSerializer, TerrainSerializer, ObjectSerializer,
 )
 
 
@@ -21,7 +21,6 @@ class MapViewSet(viewsets.ModelViewSet):
         return MapWriteSerializer
 
 
-
 class TerrainViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Terrain.objects.all()
     serializer_class = TerrainSerializer
@@ -30,3 +29,4 @@ class TerrainViewSet(viewsets.ReadOnlyModelViewSet):
 class ObjectViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Object.objects.all()
     serializer_class = ObjectSerializer
+    

@@ -70,6 +70,7 @@ class Hero(models.Model):
         default=8,
         verbose_name="Кость атаки"
     )
+    sprite = models.ImageField(upload_to='heroes/', null=True, blank=True)
 
 
     @cached_property
