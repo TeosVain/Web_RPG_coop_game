@@ -2,10 +2,11 @@
 
 *.jpg
 *.png
+.env.dev
 
 django.db
 dump.rdb
-**/migrations/*.py
+
 
 # IntelliJ project files
 .idea
@@ -183,3 +184,5 @@ cython_debug/
 
 media/
 static/
+test.txt
+docker-compose-dev.yml
