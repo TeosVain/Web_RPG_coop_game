@@ -25,6 +25,7 @@ INSTALLED_APPS = [
 
     # Main django framework apps
     "rest_framework",
+    'storages',
     "drf_spectacular",
     "channels",
     "corsheaders",
@@ -89,6 +90,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+# DBs + Storages
 DATABASES = {
     'default': {
         "ENGINE": "django.db.backends.postgresql",
@@ -99,6 +101,19 @@ DATABASES = {
         "HOST": os.getenv("POSTGRES_HOST"),
     },
 }
+
+REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
+REDIS_PORT = int(os.getenv("REDIS_PORT", 6379))
+
+STORAGES = {
+    "default": {
+        "BACKEND": "config.s3_storage.MediaStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "config.s3_storage.StaticStorage",
+    },
+}
+#---
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -126,9 +141,11 @@ USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 STATIC_URL = "static/"
+MEDIA_URL = "media/"
 
 AUTH_USER_MODEL = 'users.User'
 
+#Allauth + JWT + DJ-Rest-Auth
 AUTHENTICATION_BACKENDS = [
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
@@ -154,7 +171,7 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=180),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
 }
-
+#---
 
 EMAIL_HOST = os.getenv("EMAIL_HOST")
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
@@ -163,9 +180,6 @@ EMAIL_PORT = os.getenv("EMAIL_PORT")
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS")
 
 ASGI_APPLICATION = 'config.asgi.application'
-
-REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
-REDIS_PORT = int(os.getenv("REDIS_PORT", 6379))
 
 CHANNEL_LAYERS = {
     "default": {
@@ -187,3 +201,10 @@ SPECTACULAR_SETTINGS = {
     'SCHEMA_PATH_PREFIX_TRIMMING': True,
     'DEFAULT_SCHEMA_CLASS': 'your_project.schema.CustomAutoSchema',
 }
+
+# AWS S3 Configuration
+AWS_STORAGE_BUCKET_NAME=os.getenv('AWS_STORAGE_BUCKET_NAME')
+AWS_S3_ENDPOINT_URL = os.getenv('AWS_S3_ENDPOINT_URL', 'https://storage.yandexcloud.net')
+AWS_ACCESS_KEY_ID = os.getenv('AWS_ACCESS_KEY_ID')
+AWS_SECRET_ACCESS_KEY = os.getenv('AWS_SECRET_ACCESS_KEY')
+AWS_QUERYSTRING_AUTH = False

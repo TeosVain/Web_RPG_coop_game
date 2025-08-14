@@ -1,17 +1,32 @@
 from rest_framework import serializers
 from .models import Map, World, Terrain, Object, Tile
+from config.s3_storage import generate_presigned_url
 
 
 class TerrainSerializer(serializers.ModelSerializer):
+    sprite = serializers.SerializerMethodField()
+
     class Meta:
         model = Terrain
         fields = ('id', 'name', 'sprite', 'is_rigit', 'slow_down_factor')
 
+    def get_sprite(self, obj):
+        if obj.sprite:
+            return generate_presigned_url(obj.sprite.name)
+        return None
+
 
 class ObjectSerializer(serializers.ModelSerializer):
+    sprite = serializers.SerializerMethodField()
+
     class Meta:
         model = Object
         fields = ('id', 'name', 'sprite', 'is_passable', 'block_vision')
+
+    def get_sprite(self, obj):
+        if obj.sprite:
+            return generate_presigned_url(obj.sprite.name)
+        return None
 
 
 class TileReadSerializer(serializers.ModelSerializer):

@@ -19,7 +19,7 @@ class CharacterClassSerializer(serializers.ModelSerializer):
             'hit_die', 'spellcasting'
         ]
 
-
+#ссылка на картинку не защищена
 class HeroSerializer(serializers.ModelSerializer):
     race = RaceSerializer(read_only=True)
     race_id = serializers.PrimaryKeyRelatedField(
@@ -42,7 +42,7 @@ class HeroSerializer(serializers.ModelSerializer):
             'race', 'race_id',
             'hero_class', 'hero_class_id',
             'base_abilities',
-            'abilities', 'hit_points', 'speed'
+            'abilities', 'hit_points', 'speed', 'sprite'
         ]
         read_only_fields = ['user', 'abilities', 'hit_points', 'speed']
 
