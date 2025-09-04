@@ -8,6 +8,10 @@ from scenario.models import Session
 
 
 def init_structures(session_orm: Session):
+    '''Инициализация структур данных для сессии. 
+    Вызывается при создании новой сессии автоматически и
+    сохраняет состояние сессии в Redis.
+    '''
     scenario = session_orm.scenario
     map_obj = scenario.map
     map_size = (map_obj.width, map_obj.height)
@@ -38,6 +42,7 @@ def init_structures(session_orm: Session):
             initiative=hero_session.hero.initiative,
             speed=hero_session.hero.speed,
             attack=hero_session.hero.attack,
+            attack_range=hero_session.hero.attack_range,
             abilities=hero_session.hero.abilities,
             player_id=session_orm.player.id,
             is_alive=hero_session.is_alive
@@ -56,10 +61,16 @@ def init_structures(session_orm: Session):
             initiative=monster_session.monster.initiative,
             speed=monster_session.monster.speed,
             attack=monster_session.monster.attack,
+            attack_range=monster_session.monster.attack_range,
             abilities=monster_session.monster.abilities,
             player_id=None,
             is_alive=monster_session.is_alive
         )
+    # Формируем список заблокированных тайлов существами (и потом будут еще обьекты после рефакторинга)
+    blocked_tiles = list()
+    for creature in creatures.values():
+        blocked_tiles.append(creature.position)
+    map_data.blocked_tiles = blocked_tiles
 
     # Формируем состояние сессии
     session_state = SessionState(
@@ -67,6 +78,12 @@ def init_structures(session_orm: Session):
         map_data=map_data,
         creatures=creatures
     )
+    alive_creatures = [c for c in session_state.creatures.values() if c.is_alive]
+    # сортировка по инициативе, от большего к меньшему
+    sorted_creatures = sorted(alive_creatures, key=lambda c: c.initiative or 0, reverse=True)
+    session_state.initiative_order = [c.id for c in sorted_creatures]
+    session_state.current_turn_index = 0
+    session_state.round = 1
 
     SessionManager().save(session_state)
 
