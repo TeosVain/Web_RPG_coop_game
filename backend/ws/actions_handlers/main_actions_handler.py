@@ -1,0 +1,23 @@
+async def handle_map(consumer, data, session):
+    creatures_data = {
+        cid: {
+            "name": c.name,
+            "position": c.position,
+            "is_alive": c.is_alive,
+            "current_hp": c.current_hp,
+            "max_hp": c.max_hp,
+            "armor_class": c.armor_class,
+            "initiative": c.initiative,
+            "speed": c.speed,
+            "attack": c.attack,
+            "player_id": c.player_id,
+            "abilities": c.abilities,
+        }
+        for cid, c in session.creatures.items()
+    }
+
+    await consumer.send_json({
+        "type": "map_data",
+        "size": session.map_data.map_size,
+        "creatures": creatures_data
+    })

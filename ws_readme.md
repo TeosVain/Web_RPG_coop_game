@@ -130,3 +130,6 @@ attack	attacker_id: int, target_id: int	Атаковать выбранного 
   "type": "error",
   "message": "Сессия не найдена"
 }
+
+
+map_data: {(0,0):[1, 2], (0,1):[2, None]}

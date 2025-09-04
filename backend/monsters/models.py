@@ -26,6 +26,7 @@ class Monster(models.Model):
         default=8,
         verbose_name="Кость атаки"
     )
+    attack_range = models.PositiveSmallIntegerField(default=1, verbose_name="Дальность атаки (клеток)")
     sprite = models.ImageField(upload_to='monsters/', null=True, blank=True)
 
     class Meta:

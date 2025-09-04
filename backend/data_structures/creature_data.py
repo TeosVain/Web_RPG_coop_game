@@ -13,6 +13,7 @@ class CreatureData:
     initiative: Optional[int] = None
     speed: Optional[int] = None
     attack: Optional[int] = None
+    attack_range: Optional[int] = 1
     abilities: Optional[dict] = None
     player_id: Optional[int] = None  # Для героев
     is_alive: bool = True

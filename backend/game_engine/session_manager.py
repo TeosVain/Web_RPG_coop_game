@@ -5,6 +5,9 @@ from config.settings import REDIS_HOST, REDIS_PORT
 
 
 class SessionManager:
+    '''Менеджер сессий, использующий Redis для хранения состояния сессий.
+    Способен сохранять, извлекать и удалять сессии.
+    '''
     def __init__(self):
         self.redis = redis.Redis(
             host=REDIS_HOST,
