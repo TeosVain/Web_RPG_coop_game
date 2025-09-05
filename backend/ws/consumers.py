@@ -1,7 +1,10 @@
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
+
+
 from game_engine.session_manager import SessionManager
 from ws.actions_handlers.actions_router import actions
+from ws.actions_handlers.utils import send_input_error, send_action_result
 
 
 class GameSessionConsumer(AsyncWebsocketConsumer):
@@ -40,53 +43,25 @@ class GameSessionConsumer(AsyncWebsocketConsumer):
         try:
             data = json.loads(text_data)
         except json.JSONDecodeError:
-            await self.send_json({
-                "type": "session_event",
-                "event_type": "error",
-                "message": {
-                    "code": "invalid_json",
-                    "detail": "Некорректный формат JSON"
-                }
-            })
+            send_action_result(self, "invalid_json", "Некорректный формат JSON")
             return
 
         # 2. Проверка action
         action = data.get("action")
         if not action:
-            await self.send_json({
-                "type": "session_event",
-                "event_type": "error",
-                "message": {
-                    "code": "missing_action",
-                    "detail": "Поле 'action' обязательно"
-                }
-            })
+            send_input_error(self, "missing_action", "Поле 'action' обязательно")
             return
 
         # 3. Проверка сессии
         session = self.manager.get(self.session_id)
         if not session:
-            await self.send_json({
-                "type": "session_event",
-                "event_type": "error",
-                "message": {
-                    "code": "session_not_found",
-                    "detail": "Сессия не найдена"
-                }
-            })
+            send_input_error(self, "session_not_found", "Сессия не найдена")
             return
 
         # 4. Проверка наличия обработчика
         handler = actions.get(action)
         if not handler:
-            await self.send_json({
-                "type": "session_event",
-                "event_type": "error",
-                "message": {
-                    "code": "unknown_action",
-                    "detail": f"Неизвестное действие: {action}"
-                }
-            })
+            send_input_error(self, "unknown_action", f"Неизвестное действие: {action}")
             return
 
         # 5. Выполнение действия с отловом ошибок
@@ -95,31 +70,17 @@ class GameSessionConsumer(AsyncWebsocketConsumer):
         except Exception:
             import traceback
             traceback.print_exc()
-            await self.send_json({
-                "type": "session_event",
-                "event_type": "error",
-                "message": {
-                    "code": "handler_failed",
-                    "detail": f"Ошибка при выполнении действия '{action}'"
-                }
-            })
+            send_input_error(self, "handler_failed", f"Ошибка при выполнении действия '{action}'")
 
     async def notify_session_state(self, session):
         """ Отправить актуальное состояние (при старте или загрузке) """
         current_creature_id = session.initiative_order[session.current_turn_index]
-
-        await self.send_json({
-            "type": "session_event",
-            "event_type": "update",
-            "message": {
-                "action": "session_state",
-                "data": {
-                    "round": session.round,
-                    "turn_index": session.current_turn_index,
-                    "creature_id": current_creature_id,
-                    "initiative_order": session.initiative_order,
-                }
-            }
+        send_action_result(self, session, "session_state", {
+            "valid": True,
+            "round": session.round,
+            "turn_index": session.current_turn_index,
+            "creature_id": current_creature_id,
+            "initiative_order": session.initiative_order,
         })
 
     # Вспомогательные методы
