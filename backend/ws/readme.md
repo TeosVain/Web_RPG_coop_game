@@ -118,7 +118,6 @@ error                          game_error / action → Broadcast
   "message": {
     "action": "<название действия>",
     "data": {
-      "success": true,
       "valid": true,
       "...": "дополнительные данные"
     }
