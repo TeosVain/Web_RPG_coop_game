@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Lobby WebSocket Test</title>
+    <style>
+        /* Общие стили */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 24px;
+            font-weight: 700;
+            color: #bb86fc;
+            text-shadow: 0 0 8px #bb86fcaa;
+        }
+
+        /* Контейнеры */
+        .controls, .actions {
+            background: #1f1f1f;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(187, 134, 252, 0.3);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* Лейблы и инпуты */
+        label {
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #ddd;
+        }
+
+        input[type="number"] {
+            background-color: #2a2a2a;
+            border: 1.5px solid #444;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 1rem;
+            color: #eee;
+            width: 100px;
+            transition: border-color 0.3s ease;
+        }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #bb86fc;
+            box-shadow: 0 0 8px #bb86fcaa;
+        }
+
+        /* Кнопки */
+        button {
+            background: linear-gradient(145deg, #3a3a3a, #1f1f1f);
+            border: 2px solid #555;
+            border-radius: 8px;
+            color: #ddd;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 10px 18px;
+            margin: 6px 8px 6px 0;
+            cursor: pointer;
+            transition: 
+                background-color 0.3s ease,
+                border-color 0.3s ease,
+                box-shadow 0.3s ease,
+                color 0.3s ease;
+            user-select: none;
+            box-shadow: inset 2px 2px 5px #2c2c2c,
+                        inset -2px -2px 5px #454545;
+        }
+        button:hover {
+            background: #bb86fc;
+            color: #121212;
+            border-color: #bb86fc;
+            box-shadow: 0 0 12px #bb86fc;
+        }
+        button:active {
+            background: #9a59d1;
+            border-color: #9a59d1;
+            box-shadow: inset 0 0 8px #6f3db3;
+            color: #e0d8ff;
+        }
+
+        /* Лог */
+        #log {
+            background-color: #1e1e1e;
+            border: 1.5px solid #444;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            max-width: 600px;
+            width: 100%;
+            height: 280px;
+            overflow-y: auto;
+            color: #c8c8c8;
+            box-shadow: inset 0 0 10px #000000aa;
+            white-space: pre-wrap;
+            user-select: text;
+        }
+    </style>
+</head>
+<body>
+    <h1>Lobby WebSocket</h1>
+    <div class="controls">
+        <label for="lobbyId">Lobby ID:
+            <input id="lobbyId" type="number" value="1" min="1" step="1" autocomplete="off" />
+        </label>
+        <button id="connectBtn" type="button">Connect</button>
+    </div>
+    <div class="actions">
+        <button type="button" onclick="sendAction('leave_lobby')">Leave Lobby</button>
+        <button type="button" onclick="sendAction('set_ready')">Set Ready</button>
+        <button type="button" onclick="sendAction('set_not_ready')">Set Not Ready</button>
+        <button type="button" onclick="sendAction('get_list_heroes')">Get List Heroes</button>
+        <button type="button" onclick="sendAction('set_hero', {hero_id: 2})">Set Hero</button>
+        <button type="button" onclick="sendAction('start_game')">Start Game</button>
+    </div>
+
+    <pre id="log" aria-live="polite" aria-label="Action log"></pre>
+
+    <script>
+        let socket = null;
+
+        function logMessage(msg) {
+            const log = document.getElementById("log");
+            const timestamp = new Date().toLocaleTimeString();
+            log.textContent += `[${timestamp}] ${msg}\n`;
+            log.scrollTop = log.scrollHeight;
+        }
+
+        document.getElementById("connectBtn").onclick = () => {
+            const lobbyId = document.getElementById("lobbyId").value;
+            if (!lobbyId || lobbyId < 1) {
+                logMessage("Введите корректный Lobby ID (число больше 0).");
+                return;
+            }
+            if (socket) {
+                socket.close();
+                socket = null;
+            }
+            socket = new WebSocket(`ws://${window.location.host}/ws/lobby/${lobbyId}/?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzU5NTA1MjI0LCJpYXQiOjE3NTk0OTQ0MjQsImp0aSI6Ijk3MTVkZTg3MTRhZTRjZWI5MTY0YzFkYWFjNTlmNjI5IiwidXNlcl9pZCI6Mn0.GFinNqSBYKj0eoA58yY8Re8tC5wUIxmNAMfn2Cuqin4`);
+            
+            socket.onopen = () => logMessage("Connected to lobby " + lobbyId);
+            socket.onclose = () => logMessage("Disconnected");
+            socket.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+
+                if (data.type !== "lobby_event") {
+                    logMessage("Unknown message type: " + event.data);
+                    return;
+                }
+
+                if (data.event_type === "error") {
+                    logMessage("Error: " + JSON.stringify(data.message));
+                    return;
+                }
+
+                if (data.event_type === "action") {
+                    const action = data.message.action;
+                    switch (action) {
+
+                        case "leave_lobby":
+                            logMessage("Player left lobby, slot: " + data.message.data.slot_number);
+                            break;
+
+                        case "set_ready":
+                            logMessage("Slot " + data.message.data.slot_number + " is ready");
+                            break;
+
+                        case "set_not_ready":
+                            logMessage("Slot " + data.message.data.slot_number + " is not ready");
+                            break;
+
+                        case "get_list_heroes":
+                            logMessage("Available heroes: " + JSON.stringify(data.message.result.heroes));
+                            break;
+
+                        case "set_hero":
+                            logMessage("Hero selected: ID " + data.message.data.hero_id + " (" + data.message.data.hero_name + ")");
+                            break;
+
+                        case "start_game":
+                            logMessage("Game started in lobby " + data.message.data.lobby_id);
+                            break;
+
+                        default:
+                            logMessage("Unknown action: " + JSON.stringify(data));
+                    }
+                }
+            };
+            socket.onerror = (err) => {
+                logMessage("Error: " + err.message);
+            };
+        };
+
+        function sendAction(action, extra = {}) {
+            if (!socket || socket.readyState !== WebSocket.OPEN) {
+                logMessage("WebSocket not connected");
+                return;
+            }
+            const message = { action, ...extra };
+            socket.send(JSON.stringify(message));
+            logMessage("Sent: " + JSON.stringify(message));
+        }
+    </script>
+</body>
+</html>

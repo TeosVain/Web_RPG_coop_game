@@ -1,16 +1,43 @@
 from django.shortcuts import render
-from scenario.models import Scenario, Session, SessionHero, SessionMonster, ScenarioHero, ScenarioMonster
-from scenario.serializers import ScenarioSerializer
+from scenario.models import (
+    Scenario, Session, SessionHero, SessionMonster,
+    ScenarioHero, ScenarioMonster, Lobby, LobbySlot
+)
+from scenario.serializers import ScenarioSerializer, LobbySerializer
+from django.contrib.auth import get_user_model
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from django.shortcuts import redirect
 from django.db import transaction
 from game_engine.init_structures import init_structures
 
+User = get_user_model()
 
-class ScenarioViewSet(viewsets.ModelViewSet):
+
+class LobbyViewSet(viewsets.ModelViewSet): # Переделать на нормальный простомотр всез доступных лобби
+    queryset = Lobby.objects.all()
+    serializer_class = LobbySerializer
+
+
+class ScenarioViewSet(viewsets.ModelViewSet): # необходимо установить права доступа Как минимум проверка на аутентификацию!!!!
     queryset = Scenario.objects.all()
     serializer_class = ScenarioSerializer
+
+    @action(detail=True, methods=['get'])
+    def start_lobby(self, request, pk=None):
+        scenario = self.get_object()
+        host = request.user
+        max_slots = scenario.recomended_quntity_of_players
+        with transaction.atomic():
+            lobby = Lobby.objects.create(
+                scenario=scenario,
+                host=host,
+                max_slots=max_slots,
+                is_open=True
+            )
+            slots = [LobbySlot(lobby=lobby, slot_number=i+1) for i in range(max_slots)]
+            LobbySlot.objects.bulk_create(slots)
+        return redirect('lobby_page.html', lobby_id=lobby.id)
 
     @action(detail=True, methods=['get'])
     def start_session(self, request, pk=None):
@@ -57,6 +84,10 @@ class ScenarioViewSet(viewsets.ModelViewSet):
             init_structures(session)
         return redirect('session_game_page', session_id=session.id)
     
+# ----- Temporary functions - later will be API only -----
 
-def session_game_page(request, session_id):
+def session_game_page(request, session_id): #врменные функции - потом будет api только
     return render(request, 'game/session_page.html', {'session_id': session_id})
+
+def lobby_game_page(request, lobby_id):
+    return render(request, 'game/lobby_page.html', {'lobby_id': lobby_id})
