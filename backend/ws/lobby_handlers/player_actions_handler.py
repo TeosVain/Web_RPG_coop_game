@@ -41,11 +41,15 @@ async def set_ready(consumer, data):
     except LobbySlot.DoesNotExist:
         await send_lobby_input_error(consumer, "not_in_lobby", "Пользователь не в лобби")
         return
-    if not slot.hero:
+    @database_sync_to_async
+    def has_hero(slot):
+        return slot.hero is not None
+    if not await has_hero(slot):
         await send_lobby_input_error(consumer, "no_hero_selected", "Не выбран персонаж")
         return
     slot.ready = True
     await database_sync_to_async(slot.save)()
+
     await send_lobby_action_result(consumer, "set_ready", {"slot_number": slot.slot_number})
 
 

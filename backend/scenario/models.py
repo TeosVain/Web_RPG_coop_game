@@ -41,13 +41,6 @@ class Scenario(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 
-class ScenarioHero(HeroInstanceBase): # REMOVE
-    scenario = models.ForeignKey(Scenario, on_delete=models.CASCADE)
-
-    class Meta:
-        unique_together = ('scenario', 'hero')
-
-
 class ScenarioMonster(MonsterInstanceBase):
     scenario = models.ForeignKey(Scenario, on_delete=models.CASCADE)
 
@@ -87,6 +80,15 @@ class Lobby(models.Model):
     @property
     def players_count(self):
         return self.slots.filter(player__isnull=False).count()
+    
+    @property
+    def all_ready(self):
+        """
+        Проверяет, что все слоты с игроками готовы.
+        Пустые слоты игнорируются.
+        """
+        slots_with_players = self.slots.filter(player__isnull=False)
+        return all(slot.ready for slot in slots_with_players)
 
 
 class LobbySlot(models.Model):

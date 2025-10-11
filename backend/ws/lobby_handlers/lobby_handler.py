@@ -3,6 +3,7 @@ from channels.db import database_sync_to_async
 from scenario.models import LobbySlot, Lobby
 from ws.utils import send_lobby_input_error, send_lobby_action_result
 from ws.lobby_handlers.utils import close_lobby
+from ws.lobby_handlers.utils import create_session_from_lobby
 
 
 async def leave_lobby(consumer, data):
@@ -11,17 +12,26 @@ async def leave_lobby(consumer, data):
 
 
 async def start_game(consumer, data):
-    lobby = consumer.lobby
+    lobby_id = consumer.lobby_id
     user = consumer.scope["user"]
+    lobby = await database_sync_to_async(lambda: Lobby.objects.select_related("host").get(id=lobby_id))()
     if lobby.host != user:
         await send_lobby_input_error(consumer, "not_host", "Только хост может начать игру")
         return
-    if not lobby.all_ready():
+    is_ready = await database_sync_to_async(
+        lambda: Lobby.objects.get(id=lobby_id).all_ready
+    )()
+    if not is_ready:
         await send_lobby_input_error(consumer, "not_all_ready", "Не все игроки готовы")
         return
     lobby.is_open = False
+    session = await database_sync_to_async(create_session_from_lobby)(lobby)
     await database_sync_to_async(lobby.save)()
-    await send_lobby_action_result(consumer, "start_game", {"lobby_id": lobby.id})
+    await send_lobby_action_result(
+        consumer,
+        "start_game",
+        {"session_id": session.id}
+    )
 
 
 async def _cleanup_player(consumer):
@@ -40,3 +50,5 @@ async def _cleanup_player(consumer):
     slot.ready = False
     await database_sync_to_async(slot.save)()
     await send_lobby_action_result(consumer, "leave_lobby", {"slot_number": slot.slot_number})
+
+

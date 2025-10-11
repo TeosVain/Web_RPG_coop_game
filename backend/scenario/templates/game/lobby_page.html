@@ -153,7 +153,8 @@
                 socket.close();
                 socket = null;
             }
-            socket = new WebSocket(`ws://${window.location.host}/ws/lobby/${lobbyId}/?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzU5NTA1MjI0LCJpYXQiOjE3NTk0OTQ0MjQsImp0aSI6Ijk3MTVkZTg3MTRhZTRjZWI5MTY0YzFkYWFjNTlmNjI5IiwidXNlcl9pZCI6Mn0.GFinNqSBYKj0eoA58yY8Re8tC5wUIxmNAMfn2Cuqin4`);
+            const accessToken = "{{ token }}";
+            socket = new WebSocket(`ws://${window.location.host}/ws/lobby/${lobbyId}/?token=${accessToken}`);
             
             socket.onopen = () => logMessage("Connected to lobby " + lobbyId);
             socket.onclose = () => logMessage("Disconnected");
