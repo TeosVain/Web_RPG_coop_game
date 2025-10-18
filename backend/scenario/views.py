@@ -6,11 +6,12 @@ from rest_framework.decorators import action
 from django.shortcuts import redirect
 from django.db import transaction
 from game_engine.init_structures import init_structures
-
+from rest_framework.permissions import IsAuthenticated
 
 class ScenarioViewSet(viewsets.ModelViewSet):
     queryset = Scenario.objects.all()
     serializer_class = ScenarioSerializer
+    permission_classes = [IsAuthenticated]
 
     @action(detail=True, methods=['get'])
     def start_session(self, request, pk=None):
