@@ -1,5 +1,6 @@
 from rest_framework import viewsets
 
+from config.pagination import StandardPagination
 from maps.models import World, Map, Terrain, Object
 from maps.serializers import (
     WorldSerializer, MapReadSerializer,
@@ -10,23 +11,27 @@ from maps.serializers import (
 class WorldViewSet(viewsets.ModelViewSet):
     queryset = World.objects.all()
     serializer_class = WorldSerializer
+    pagination_class = StandardPagination
 
 
 class MapViewSet(viewsets.ModelViewSet):
     queryset = Map.objects.all()
-    
+
     def get_serializer_class(self):
         if self.action in ['list', 'retrieve']:
             return MapReadSerializer
         return MapWriteSerializer
 
+    pagination_class = StandardPagination
+
 
 class TerrainViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Terrain.objects.all()
     serializer_class = TerrainSerializer
+    pagination_class = StandardPagination
 
 
 class ObjectViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Object.objects.all()
     serializer_class = ObjectSerializer
-    
+    pagination_class = StandardPagination

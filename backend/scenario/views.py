@@ -1,16 +1,19 @@
+from django.db import transaction
+from django.shortcuts import redirect
 from django.shortcuts import render
-from scenario.models import Scenario, Session, SessionHero, SessionMonster, ScenarioHero, ScenarioMonster
-from scenario.serializers import ScenarioSerializer
 from rest_framework import viewsets
 from rest_framework.decorators import action
-from django.shortcuts import redirect
-from django.db import transaction
+
+from config.pagination import StandardPagination
 from game_engine.init_structures import init_structures
+from scenario.models import Scenario, Session, SessionHero, SessionMonster, ScenarioHero, ScenarioMonster
+from scenario.serializers import ScenarioSerializer
 
 
 class ScenarioViewSet(viewsets.ModelViewSet):
     queryset = Scenario.objects.all()
     serializer_class = ScenarioSerializer
+    pagination_class = StandardPagination
 
     @action(detail=True, methods=['get'])
     def start_session(self, request, pk=None):
@@ -56,7 +59,7 @@ class ScenarioViewSet(viewsets.ModelViewSet):
             SessionMonster.objects.bulk_create(session_monsters)
             init_structures(session)
         return redirect('session_game_page', session_id=session.id)
-    
+
 
 def session_game_page(request, session_id):
     return render(request, 'game/session_page.html', {'session_id': session_id})
