@@ -31,11 +31,10 @@ def init_structures(session_orm: Session):
 
     # Добавляем героев
     for hero_session in session_orm.sessionhero_set.all():
-        hero_scenario = hero_session.session.scenario.scenariohero_set.get(hero=hero_session.hero)
         creatures[hero_session.session_creature_id] = CreatureData(
             id=hero_session.session_creature_id,
             name=hero_session.hero.name,
-            position=(hero_scenario.position_x, hero_scenario.position_y),
+            position=(hero_session.position_x, hero_session.position_y),
             current_hp=hero_session.current_hp,
             max_hp=hero_session.hero.hit_points,
             armor_class=hero_session.hero.armor_class,
@@ -50,11 +49,10 @@ def init_structures(session_orm: Session):
 
     # Добавляем монстров
     for monster_session in session_orm.sessionmonster_set.all():
-        monster_scenario = monster_session.session.scenario.scenariomonster_set.get(monster=monster_session.monster)
         creatures[monster_session.session_creature_id] = CreatureData(
             id=monster_session.session_creature_id,
             name=monster_session.monster.name,
-            position=(monster_scenario.position_x, monster_scenario.position_y),
+            position=(monster_session.position_x, monster_session.position_y),
             current_hp=monster_session.current_hp,
             max_hp=monster_session.monster.hit_points,
             armor_class=monster_session.monster.armor_class,

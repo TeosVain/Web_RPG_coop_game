@@ -3,7 +3,7 @@ from typing import Dict, List
 
 from data_structures.creature_data import CreatureData
 from data_structures.maps_data import MapData
-from data_structures.player_data import PlayerData
+# from data_structures.player_data import PlayerData
 
 
 @dataclass

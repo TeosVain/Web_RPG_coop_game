@@ -1,4 +1,4 @@
-async def handle_map(consumer, data, session):
+async def handle_map(consumer, data, session): # Функция не соответсвуют стандарту проетка, и требует рефакторинга
     creatures_data = {
         cid: {
             "name": c.name,
