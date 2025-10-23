@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from django.db import transaction
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
 
@@ -21,6 +22,7 @@ class LobbyViewSet(viewsets.ModelViewSet):
 class ScenarioViewSet(viewsets.ModelViewSet): # необходимо установить права доступа Как минимум проверка на аутентификацию!!!!
     queryset = Scenario.objects.all()
     serializer_class = ScenarioSerializer
+    permission_classes = [IsAuthenticated]
 
     @action(detail=True, methods=['get'])
     def start_lobby(self, request, pk=None):

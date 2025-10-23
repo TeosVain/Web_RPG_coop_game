@@ -1,6 +1,7 @@
+import os
 from datetime import timedelta
 from pathlib import Path
-import os
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -48,7 +49,7 @@ INSTALLED_APPS = [
     'scenario',
 ]
 
-SITE_ID = 1 # For django-allauth
+SITE_ID = 1  # For django-allauth
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
@@ -115,7 +116,7 @@ STORAGES = {
         "BACKEND": "config.s3_storage.StaticStorage",
     },
 }
-#---
+# ---
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -147,7 +148,7 @@ MEDIA_URL = "media/"
 
 AUTH_USER_MODEL = 'users.User'
 
-#Allauth + JWT + DJ-Rest-Auth
+# Allauth + JWT + DJ-Rest-Auth
 AUTHENTICATION_BACKENDS = [
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
@@ -160,7 +161,8 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
-    ]
+    ],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
 }
 
 REST_AUTH = {
@@ -173,7 +175,7 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=180),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
 }
-#---
+# ---
 
 EMAIL_HOST = os.getenv("EMAIL_HOST")
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
@@ -205,7 +207,7 @@ SPECTACULAR_SETTINGS = {
 }
 
 # AWS S3 Configuration
-AWS_STORAGE_BUCKET_NAME=os.getenv('AWS_STORAGE_BUCKET_NAME')
+AWS_STORAGE_BUCKET_NAME = os.getenv('AWS_STORAGE_BUCKET_NAME')
 AWS_S3_ENDPOINT_URL = os.getenv('AWS_S3_ENDPOINT_URL', 'https://storage.yandexcloud.net')
 AWS_ACCESS_KEY_ID = os.getenv('AWS_ACCESS_KEY_ID')
 AWS_SECRET_ACCESS_KEY = os.getenv('AWS_SECRET_ACCESS_KEY')

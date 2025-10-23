@@ -1,4 +1,7 @@
 from rest_framework import viewsets
+from rest_framework.permissions import IsAuthenticated
+
+from config.permissions import IsOwnerOrReadOnly, AdminOrReadOnly
 from .models import Race, CharacterClass, Hero
 from .serializers import RaceSerializer, CharacterClassSerializer, HeroSerializer
 
@@ -7,15 +10,18 @@ from .serializers import RaceSerializer, CharacterClassSerializer, HeroSerialize
 class RaceViewSet(viewsets.ModelViewSet):
     queryset = Race.objects.all()  # Все записи в таблице Race
     serializer_class = RaceSerializer  # Сериализатор для модели Race
+    permission_classes = [AdminOrReadOnly]
 
 
 # ViewSet для работы с Class
 class ClassViewSet(viewsets.ModelViewSet):
     queryset = CharacterClass.objects.all()  # Все записи в таблице Class
     serializer_class = CharacterClassSerializer  # Сериализатор для модели Class
+    permission_classes = [AdminOrReadOnly]
 
 
 # ViewSet для работы с Hero
 class HeroViewSet(viewsets.ModelViewSet):
     queryset = Hero.objects.all()  # Все записи в таблице Hero
     serializer_class = HeroSerializer  # Сериализатор для модели Hero
+    permission_classes = [IsAuthenticated, IsOwnerOrReadOnly]
