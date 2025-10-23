@@ -32,5 +32,5 @@ async def handle_join_lobby(consumer):
         "player_username": user.username,
         "hero_name": slot.hero.name if slot.hero else None,
         "ready": slot.ready,
-    }
+    } # нужно добавить информацию о всех слотах лобби !!!!
     return result
