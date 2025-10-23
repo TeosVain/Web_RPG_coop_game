@@ -1,6 +1,6 @@
 from game_engine.actions.turn_service import EndTurnAction
 
-from .utils import send_input_error, send_action_result
+from ..utils import send_input_error, send_action_result
 
 # Функции не готовы и не соответствуют текущей архитектуре и сетевому стандарту.
 # async def notify_new_turn(consumer, turn_number: int, creature_id: int):

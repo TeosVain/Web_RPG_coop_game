@@ -1,6 +1,6 @@
 from django.db import models
-from django.contrib.auth import get_user_model
 from django.utils.functional import cached_property
+from django.contrib.auth import get_user_model
 
 from config.utils import (
     validate_abilities, default_base_abilities

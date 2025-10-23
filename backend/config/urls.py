@@ -2,7 +2,6 @@ from django.contrib import admin
 from django.urls import path, include
 from drf_spectacular.views import SpectacularSwaggerView, SpectacularRedocView, \
     SpectacularAPIView
-from scenario.views import session_game_page
 
 
 shema_patterns = [   
@@ -31,5 +30,4 @@ api_v1__patterns = [
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/", include(api_v1__patterns)),
-    path('session/<int:session_id>/', session_game_page, name='session_game_page'),
 ]

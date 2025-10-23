@@ -1,6 +1,6 @@
 from game_engine.actions.attack_service import AttackAction
 
-from .utils import send_input_error, send_action_result
+from ..utils import send_input_error, send_action_result
 
 
 async def handle_attack(consumer, data, session):
