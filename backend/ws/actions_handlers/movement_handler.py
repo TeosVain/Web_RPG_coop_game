@@ -1,6 +1,6 @@
 from game_engine.actions.movemant_service import AvailableMovesAction, MoveAction
 
-from .utils import send_input_error, send_action_result
+from ..utils import send_input_error, send_action_result
 
 
 async def handle_move(consumer, data, session):
