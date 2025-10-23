@@ -1,3 +1,13 @@
+from django.db import transaction
+from django.shortcuts import redirect
+from django.shortcuts import render
+from rest_framework import viewsets
+from rest_framework.decorators import action
+
+from config.pagination import StandardPagination
+from game_engine.init_structures import init_structures
+from scenario.models import Scenario, Session, SessionHero, SessionMonster, ScenarioHero, ScenarioMonster
+from scenario.serializers import ScenarioSerializer
 from scenario.models import (
     Scenario, Lobby, LobbySlot
 )
@@ -22,6 +32,7 @@ class LobbyViewSet(viewsets.ModelViewSet):
 class ScenarioViewSet(viewsets.ModelViewSet): # необходимо установить права доступа Как минимум проверка на аутентификацию!!!!
     queryset = Scenario.objects.all()
     serializer_class = ScenarioSerializer
+    pagination_class = StandardPagination
     permission_classes = [IsAuthenticated]
 
     @action(detail=True, methods=['get'])

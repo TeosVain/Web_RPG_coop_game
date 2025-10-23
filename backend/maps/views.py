@@ -1,5 +1,6 @@
 from rest_framework import viewsets
 
+from config.pagination import StandardPagination
 from config.permissions import AdminOrReadOnly
 from maps.models import World, Map, Terrain, Object
 from maps.serializers import (
@@ -11,6 +12,7 @@ from maps.serializers import (
 class WorldViewSet(viewsets.ModelViewSet):
     queryset = World.objects.all()
     serializer_class = WorldSerializer
+    pagination_class = StandardPagination
     permission_classes = [AdminOrReadOnly]
 
 
@@ -23,14 +25,18 @@ class MapViewSet(viewsets.ModelViewSet):
             return MapReadSerializer
         return MapWriteSerializer
 
+    pagination_class = StandardPagination
+
 
 class TerrainViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Terrain.objects.all()
     serializer_class = TerrainSerializer
+    pagination_class = StandardPagination
     permission_classes = [AdminOrReadOnly]
 
 
 class ObjectViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Object.objects.all()
     serializer_class = ObjectSerializer
+    pagination_class = StandardPagination
     permission_classes = [AdminOrReadOnly]
