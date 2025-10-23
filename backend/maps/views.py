@@ -19,13 +19,12 @@ class WorldViewSet(viewsets.ModelViewSet):
 class MapViewSet(viewsets.ModelViewSet):
     queryset = Map.objects.all()
     permission_classes = [AdminOrReadOnly]
+    pagination_class = StandardPagination
 
     def get_serializer_class(self):
         if self.action in ['list', 'retrieve']:
             return MapReadSerializer
         return MapWriteSerializer
-
-    pagination_class = StandardPagination
 
 
 class TerrainViewSet(viewsets.ReadOnlyModelViewSet):
