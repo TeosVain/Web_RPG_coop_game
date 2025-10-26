@@ -17,7 +17,10 @@ class WorldViewSet(viewsets.ModelViewSet):
 
 
 class MapViewSet(viewsets.ModelViewSet):
-    queryset = Map.objects.all()
+    queryset = Map.objects.all().prefetch_related(
+        'tiles__terrain',
+        'tiles__object',
+    )
     permission_classes = [AdminOrReadOnly]
     pagination_class = StandardPagination
 

@@ -1,8 +1,7 @@
 from rest_framework import viewsets
-
-from config.pagination import StandardPagination
 from rest_framework.permissions import IsAuthenticated
 
+from config.pagination import StandardPagination
 from config.permissions import IsOwnerOrReadOnly, AdminOrReadOnly
 from .models import Race, CharacterClass, Hero
 from .serializers import RaceSerializer, CharacterClassSerializer, HeroSerializer
@@ -26,7 +25,7 @@ class ClassViewSet(viewsets.ModelViewSet):
 
 # ViewSet для работы с Hero
 class HeroViewSet(viewsets.ModelViewSet):
-    queryset = Hero.objects.all()  # Все записи в таблице Hero
+    queryset = Hero.objects.select_related('race', 'hero_class', 'user').all()  # Все записи в таблице Hero
     serializer_class = HeroSerializer  # Сериализатор для модели Hero
     pagination_class = StandardPagination
     permission_classes = [IsAuthenticated, IsOwnerOrReadOnly]

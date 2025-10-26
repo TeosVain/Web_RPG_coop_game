@@ -3,8 +3,7 @@ from django.urls import path, include
 from drf_spectacular.views import SpectacularSwaggerView, SpectacularRedocView, \
     SpectacularAPIView
 
-
-shema_patterns = [   
+shema_patterns = [
     path("", SpectacularAPIView.as_view(), name="schema"),
     path(
         "swagger-ui/",
@@ -30,4 +29,5 @@ api_v1__patterns = [
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/", include(api_v1__patterns)),
+    path('silk/', include('silk.urls', namespace='silk')),
 ]
