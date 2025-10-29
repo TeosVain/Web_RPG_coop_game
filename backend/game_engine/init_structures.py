@@ -3,6 +3,7 @@ from game_engine.session_manager import SessionManager
 from data_structures.main_data import SessionState
 from data_structures.creature_data import CreatureData
 from data_structures.maps_data import TileData, MapData
+from data_structures.player_data import PlayerData
 
 from scenario.models import Session
 
@@ -28,6 +29,7 @@ def init_structures(session_orm: Session):
 
     # Словарь для всех существ в сессии
     creatures = {}
+    players = {}
 
     # Добавляем героев
     for hero_session in session_orm.sessionhero_set.all():
@@ -43,8 +45,12 @@ def init_structures(session_orm: Session):
             attack=hero_session.hero.attack,
             attack_range=hero_session.hero.attack_range,
             abilities=hero_session.hero.abilities,
-            player_id=session_orm.player.id,
+            player_id=hero_session.player.id,
             is_alive=hero_session.is_alive
+        )
+        players[hero_session.player.id] = PlayerData(
+            id=hero_session.player.id,
+            name=hero_session.player.username
         )
 
     # Добавляем монстров
@@ -64,6 +70,7 @@ def init_structures(session_orm: Session):
             player_id=None,
             is_alive=monster_session.is_alive
         )
+
     # Формируем список заблокированных тайлов существами (и потом будут еще обьекты после рефакторинга)
     blocked_tiles = list()
     for creature in creatures.values():
@@ -74,7 +81,8 @@ def init_structures(session_orm: Session):
     session_state = SessionState(
         session_id=session_orm.id,
         map_data=map_data,
-        creatures=creatures
+        creatures=creatures,
+        players=players
     )
     alive_creatures = [c for c in session_state.creatures.values() if c.is_alive]
     # сортировка по инициативе, от большего к меньшему

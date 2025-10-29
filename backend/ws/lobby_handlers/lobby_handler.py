@@ -37,13 +37,15 @@ async def start_game(consumer, data):
 async def _cleanup_player(consumer):
     lobby_id = consumer.lobby_id
     user = consumer.scope["user"]
+    if user.is_anonymous:
+        return
     try:
         slot = await database_sync_to_async(LobbySlot.objects.get)(lobby=lobby_id, player=user)
     except LobbySlot.DoesNotExist:
         return
     lobby = await database_sync_to_async(Lobby.objects.select_related("host").get)(id=lobby_id)
-    if lobby.id == user.id:
-        await close_lobby(consumer)
+    if lobby.host.id == user.id:
+        await close_lobby(consumer, lobby)
         return
     slot.player = None
     slot.hero = None
