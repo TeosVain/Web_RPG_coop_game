@@ -20,8 +20,7 @@ async def get_free_slot(lobby):
     return await database_sync_to_async(_get_slot)()
 
 
-async def close_lobby(consumer):
-    lobby = consumer.lobby
+async def close_lobby(consumer, lobby):
     group_name = f"lobby_{lobby.id}"
     await consumer.channel_layer.group_send(
         group_name,
@@ -59,7 +58,8 @@ def create_session_from_lobby(lobby):
                 position_y=random_position_y,
                 current_hp=hero.hit_points,
                 is_alive=True,
-                session_creature_id=session_creature_id_counter
+                session_creature_id=session_creature_id_counter,
+                player=hero.user
             ))
             session_creature_id_counter += 1
         SessionHero.objects.bulk_create(heroes)

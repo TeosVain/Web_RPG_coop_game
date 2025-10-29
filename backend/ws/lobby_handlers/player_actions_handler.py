@@ -30,7 +30,7 @@ async def set_hero(consumer, data):
         return
     slot.hero = hero
     await database_sync_to_async(slot.save)()
-    await send_lobby_action_result(consumer, "set_hero", {"hero_id": hero.id, "hero_name": hero.name})
+    await send_lobby_action_result(consumer, "set_hero", {"hero_id": hero.id, "hero_name": hero.name, "slot_number": slot.slot_number})
 
 
 async def set_ready(consumer, data):
