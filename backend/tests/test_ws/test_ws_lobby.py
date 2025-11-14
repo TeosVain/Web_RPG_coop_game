@@ -310,3 +310,6 @@ class TestLobbyBusinessLogic:
         assert result is not None
         assert result["player_username"] == test_user.username
         assert result["slot_number"] == 3
+
+
+

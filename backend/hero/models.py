@@ -32,6 +32,7 @@ class Race(models.Model):
     class Meta:
         verbose_name = "Раса"
         verbose_name_plural = "Расы"
+        
 
 
 class CharacterClass(models.Model):
