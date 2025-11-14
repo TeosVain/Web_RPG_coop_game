@@ -15,12 +15,16 @@ def end_turn(session):
         new_round = True
 
     current_creature_id = session.initiative_order[session.current_turn_index]
+    creature = session.creatures.get(current_creature_id)
+    creature.cur_move_point = creature.move_point
+    creature.cur_action_point = creature.action_point
     return {
         "valid": True,
         "round": session.round,
         "turn_index": session.current_turn_index,
         "creature_id": current_creature_id,
-        "new_round": new_round
+        "new_round": new_round,
+        "player_id": creature.player_id,
     }
 
 

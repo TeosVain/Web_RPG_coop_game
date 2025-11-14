@@ -59,7 +59,6 @@ def create_session_from_lobby(lobby):
                 current_hp=hero.hit_points,
                 is_alive=True,
                 session_creature_id=session_creature_id_counter,
-                player=hero.user
             ))
             session_creature_id_counter += 1
         SessionHero.objects.bulk_create(heroes)
@@ -76,5 +75,5 @@ def create_session_from_lobby(lobby):
             ))
             session_creature_id_counter += 1
         SessionMonster.objects.bulk_create(monsters)
-        init_structures(session)
+        init_structures(session, lobby)
     return session

@@ -41,3 +41,17 @@ def validate_self_target(session, creature_id: int, target_id: int) -> dict:
     if creature_id == target_id:
         return {"valid": False, "code": "cannot_target_self"}
     return {"valid": True}
+
+
+def validate_action_point(session, creature_id: int, cost: int) -> dict:
+    creature = session.creatures.get(creature_id)
+    if creature.cur_action_point >= cost:
+        return {"valid": True}
+    return {"valid": False, "code": "not_enough_action_point"}
+
+
+def validate_move_point(session, creature_id: int, cost: int) -> dict:
+    creature = session.creatures.get(creature_id)
+    if creature.cur_move_point >= cost:
+        return {"valid": True}
+    return {"valid": False, "code": "not_enough_move_point"}

@@ -8,7 +8,7 @@ from data_structures.player_data import PlayerData
 from scenario.models import Session
 
 
-def init_structures(session_orm: Session):
+def init_structures(session_orm: Session, lobby):
     '''Инициализация структур данных для сессии. 
     Вызывается при создании новой сессии автоматически и
     сохраняет состояние сессии в Redis.
@@ -35,6 +35,7 @@ def init_structures(session_orm: Session):
     for hero_session in session_orm.sessionhero_set.all():
         creatures[hero_session.session_creature_id] = CreatureData(
             id=hero_session.session_creature_id,
+            player_id=hero_session.hero.user.id,
             name=hero_session.hero.name,
             position=(hero_session.position_x, hero_session.position_y),
             current_hp=hero_session.current_hp,
@@ -45,18 +46,18 @@ def init_structures(session_orm: Session):
             attack=hero_session.hero.attack,
             attack_range=hero_session.hero.attack_range,
             abilities=hero_session.hero.abilities,
-            player_id=hero_session.player.id,
             is_alive=hero_session.is_alive
         )
-        players[hero_session.player.id] = PlayerData(
-            id=hero_session.player.id,
-            name=hero_session.player.username
+        players[hero_session.hero.user.id] = PlayerData(
+            id=hero_session.hero.user.id,
+            name=hero_session.hero.user.username
         )
 
     # Добавляем монстров
     for monster_session in session_orm.sessionmonster_set.all():
         creatures[monster_session.session_creature_id] = CreatureData(
             id=monster_session.session_creature_id,
+            player_id=lobby.host.id,
             name=monster_session.monster.name,
             position=(monster_session.position_x, monster_session.position_y),
             current_hp=monster_session.current_hp,
@@ -67,7 +68,6 @@ def init_structures(session_orm: Session):
             attack=monster_session.monster.attack,
             attack_range=monster_session.monster.attack_range,
             abilities=monster_session.monster.abilities,
-            player_id=None,
             is_alive=monster_session.is_alive
         )
 

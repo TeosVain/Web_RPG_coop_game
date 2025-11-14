@@ -15,9 +15,18 @@ async def handle_map(consumer, data, session): # Функция не соотв�
         }
         for cid, c in session.creatures.items()
     }
+    player_data = {
+        pid :{
+            "name": p.name,
+            "id": p.id,
+            "status": p.connection_id
+        }
+        for pid, p in session.players.items()
+    }
 
     await consumer.send_json({
         "type": "map_data",
         "size": session.map_data.map_size,
-        "creatures": creatures_data
+        "creatures": creatures_data,
+        "playsers": player_data
     })

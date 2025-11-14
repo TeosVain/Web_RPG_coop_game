@@ -1,7 +1,10 @@
 import heapq
 from typing import Any, Dict, Tuple, List
 
-from game_engine.actions.validators import validate_exists, validate_alive, validate_turn_owner
+from game_engine.actions.validators import (
+    validate_exists, validate_alive, validate_turn_owner,
+    validate_move_point
+)
 from game_engine.actions.base_action import BaseAction
 from game_engine.engine_constants import CELL_SIZE_FT
 
@@ -44,7 +47,7 @@ def available_moves(session, creature_id: int) -> List[Tuple[int, int]]:
     return result
 
 
-def move_creature(session, creature_id: int, new_pos: Tuple[int, int]) -> bool:
+def move_creature(session, creature_id: int, new_pos: Tuple[int, int], cost) -> bool:
     creature = session.creatures.get(creature_id)
     result = {
         "valid": False,
@@ -53,11 +56,13 @@ def move_creature(session, creature_id: int, new_pos: Tuple[int, int]) -> bool:
         "reason": None
     }
     if new_pos in available_moves(session, creature_id)["available_positions"]:
+        creature.cur_move_point -= cost
         session.map_data.blocked_tiles.remove(creature.position)
         creature.position = new_pos
         session.map_data.blocked_tiles.append(new_pos)
         result["valid"] = True
         result["new_position"] = new_pos
+        result["cur_move_point"] = creature.cur_move_point
         return result
     result["reason"] = "Too far or blocked"
     return result
@@ -84,9 +89,11 @@ class MoveAction(BaseAction):
             lambda s, d: validate_exists(s, d["creature_id"]),
             lambda s, d: validate_alive(s, d["creature_id"]),
             lambda s, d: validate_turn_owner(s, d["creature_id"]),
+            lambda s, d: validate_move_point(s, d["creature_id"], d["cost"]),
         ]
 
     def perform_action(self) -> Dict[str, Any]:
         creature_id = self.data["creature_id"]
         new_pos = tuple(self.data["position"])
-        return move_creature(self.session, creature_id, new_pos)
+        cost = self.data["cost"]
+        return move_creature(self.session, creature_id, new_pos, cost)

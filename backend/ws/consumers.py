@@ -104,12 +104,14 @@ class GameSessionConsumer(CustomAsyncWebsocketConsumer):
     async def notify_session_state(self, session):
         """ Отправить актуальное состояние (при старте или загрузке) """
         current_creature_id = session.initiative_order[session.current_turn_index]
+        creature = session.creatures.get(current_creature_id)
         send_action_result(self, session, "session_state", {
             "valid": True,
             "round": session.round,
             "turn_index": session.current_turn_index,
             "creature_id": current_creature_id,
             "initiative_order": session.initiative_order,
+            "player_id": creature.player_id,
         })
 
 
