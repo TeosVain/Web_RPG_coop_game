@@ -4,7 +4,7 @@ from channels.routing import ProtocolTypeRouter, URLRouter
 from django.core.asgi import get_asgi_application
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
-django.setup() # Инициализация Django до всех каскадных импортов ОЧЕНЬ ВАЖНО!!!
+django.setup()
 
 import config.routing
 from config.middleware import JWTAuthMiddleware

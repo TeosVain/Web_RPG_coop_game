@@ -30,7 +30,7 @@ services:
       timeout: 5s
       retries: 5
 
-  web:
+  rpg:
     image: teosvain/rpg_backend
     command: >
       sh -c "
