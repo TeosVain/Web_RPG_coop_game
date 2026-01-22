@@ -40,7 +40,7 @@ def attack(session_state, attacker_id: int, target_id: int, cost: int) -> dict:
         "damage_roll": 0,
         "total_damage": 0,
         "target_current_hp": target.current_hp,
-        "cur_action_point": {attacker.cur_action_point},
+        "cur_action_point": attacker.cur_action_point,
         "reason": None,
     }
 

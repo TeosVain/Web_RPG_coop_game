@@ -11,7 +11,7 @@ async def handle_move(consumer, data, session):
         await send_input_error(consumer, "incorrect_data_move", "creature_id и position обязательны")
         return
     if not cost:
-        data[cost] = 1  # временно
+        data['cost'] = 1  # временно
     action = MoveAction(session, data)
     result = action.execute()
     await send_action_result(consumer, session, "move", result)

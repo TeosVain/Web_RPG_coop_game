@@ -11,7 +11,7 @@ async def handle_attack(consumer, data, session):
         await send_input_error(consumer, "incorrect_data_attack", "attacker_id и target_id обязательны")
         return
     if not cost:
-        data[cost] = 1 #врмененно
+        data['cost'] = 1 #врмененно
     action = AttackAction(session, data)
     result = action.execute()
     await send_action_result(consumer, session, "attack", result)
