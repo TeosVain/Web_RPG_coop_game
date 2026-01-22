@@ -1,5 +1,17 @@
 # RPG Backend (Django + DRF + Channels)
 
+## Дисклеймер / Disclaimer
+Данный проект является учебным (pet-проектом) и создан исключительно в целях саморазвития,
+обучения и демонстрации технических навыков.
+Проект не используется и не предназначен для коммерческого применения, монетизации
+или использования в продуктивной среде.
+
+This project is a personal educational pet project created solely for self-development,
+learning, and technical skills demonstration purposes.
+The project is not intended for commercial use, monetization, or production deployment.
+
+---
+
 Backend-сервис для **RPG игры**: REST API для управления сущностями (герои/монстры/карты/сценарии/пользователи) и WebSocket слой для лобби и пошаговых игровых сессий.
 
 ## Возможности
