@@ -11,6 +11,7 @@ learning, and technical skills demonstration purposes.
 The project is not intended for commercial use, monetization, or production deployment.
 
 ---
+## Описание
 
 Backend-сервис для **RPG игры**: REST API для управления сущностями (герои/монстры/карты/сценарии/пользователи) и WebSocket слой для лобби и пошаговых игровых сессий.
 
